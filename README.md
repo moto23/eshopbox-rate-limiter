@@ -1,5 +1,7 @@
 # EshopBox Rate Limiter
 
+[![CI](https://github.com/moto23/eshopbox-rate-limiter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/moto23/eshopbox-rate-limiter/actions/workflows/ci.yml)
+
 `RateLimiter` is a thread-safe Java 17 class for callers that share one request budget. Construct it with a positive integer limit `N`. Each call to `allowRequest()` returns `true` and consumes one permit while capacity remains. Once the window has admitted `N` requests, further calls return `false` until the next window. A zero or negative limit throws `IllegalArgumentException`.
 
 ## Build and use
@@ -67,3 +69,4 @@ State is process-local and each instance has its own quota. Calls do O(1) comput
 - [RateLimiterTest.java](src/test/java/com/eshopbox/ratelimiter/RateLimiterTest.java) checks the contract and window boundaries.
 - [RateLimiterConcurrencyTest.java](src/test/java/com/eshopbox/ratelimiter/RateLimiterConcurrencyTest.java) exercises shared quotas.
 - [ci.yml](.github/workflows/ci.yml) runs Maven on pushes and pull requests.
+- [Benchmark report](benchmarks/README.md) gives JMH throughput and latency measurements with reproduction commands.
