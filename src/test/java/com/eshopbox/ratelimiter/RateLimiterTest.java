@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,6 +46,22 @@ class RateLimiterTest {
         assertTrue(limiter.allowRequest());
         now.incrementAndGet();
         assertFalse(limiter.allowRequest());
+    }
+
+    @Test
+    void eachWindowStartsWithFullQuotaRegardlessOfPreviousUsage() {
+        int limit = 3;
+        int[] attemptsPerWindow = {1, 4, 2, 0, 5};
+        AtomicLong now = new AtomicLong();
+        RateLimiter limiter = new RateLimiter(limit, now::get);
+
+        for (int window = 0; window < attemptsPerWindow.length; window++) {
+            for (int attempt = 1; attempt <= attemptsPerWindow[window]; attempt++) {
+                now.set(window * SECOND_NANOS + attempt);
+                assertEquals(attempt <= limit, limiter.allowRequest(),
+                        "Window " + window + ", attempt " + attempt);
+            }
+        }
     }
 
     @Test
