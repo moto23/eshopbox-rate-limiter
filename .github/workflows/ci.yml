@@ -22,4 +22,5 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+          cache-dependency-path: pom.xml
       - run: mvn --batch-mode clean verify

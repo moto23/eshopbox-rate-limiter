@@ -63,6 +63,14 @@ State is process-local and each instance has its own quota. Calls do O(1) comput
 | Boundaries | Checked 1 ns before, at and 1 ns after rollover, plus a large jump across signed clock wrap |
 | Targeted audit mutations | An extra approval failed 7 of the original 9 cases. Resetting only exhausted counters passed all 9, then failed the added partial-window test. |
 
+## Security and Automation
+
+GitHub Actions runs the core Maven verification on pushes and pull requests using commit-pinned actions, read-only repository permissions, and checkout with credential persistence disabled. A 10-minute timeout bounds each job, and newer runs cancel superseded runs for the same ref and event. The Maven cache key uses the root `pom.xml`. Maven Central can still rate-limit downloads on a cache miss. [CI workflow](.github/workflows/ci.yml)
+
+Dependabot checks weekly for version updates to GitHub Actions and both Maven projects. [Dependabot configuration](.github/dependabot.yml)
+
+The previous local audit found no credential-pattern matches in the four reachable commits and the working tree it inspected. An OSV lookup returned no advisories for the 15 Maven coordinates checked at that time. These point-in-time checks cover the patterns and coordinates queried. CI automates build and test verification.
+
 ## Repository structure
 
 - [RateLimiter.java](src/main/java/com/eshopbox/ratelimiter/RateLimiter.java) implements the limiter.
