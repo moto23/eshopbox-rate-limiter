@@ -43,19 +43,36 @@ class RateLimiterTest {
         now.incrementAndGet();
         assertTrue(limiter.allowRequest());
         assertTrue(limiter.allowRequest());
+        now.incrementAndGet();
         assertFalse(limiter.allowRequest());
     }
 
     @Test
     void keepsWindowsAnchoredToCreationAfterSkippingWindows() {
-        AtomicLong now = new AtomicLong();
+        AtomicLong now = new AtomicLong(Long.MAX_VALUE - 100);
         RateLimiter limiter = new RateLimiter(1, now::get);
 
-        now.set(3 * SECOND_NANOS - 1);
+        assertTrue(limiter.allowRequest());
+        // Cross the signed clock wrap and skip more windows than an int can count.
+        long skippedWindows = (long) Integer.MAX_VALUE + 2;
+        now.addAndGet(skippedWindows * SECOND_NANOS - 1);
         assertTrue(limiter.allowRequest());
         assertFalse(limiter.allowRequest());
 
         now.incrementAndGet();
         assertTrue(limiter.allowRequest());
+    }
+
+    @Test
+    void instancesUsingTheSameClockHaveIndependentQuotas() {
+        AtomicLong now = new AtomicLong();
+        RateLimiter first = new RateLimiter(1, now::get);
+        RateLimiter second = new RateLimiter(1, now::get);
+
+        assertTrue(first.allowRequest());
+        assertFalse(first.allowRequest());
+        assertTrue(second.allowRequest());
+        assertFalse(second.allowRequest());
+        assertFalse(first.allowRequest());
     }
 }
